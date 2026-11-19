@@ -24,6 +24,8 @@ formEntrar.addEventListener("submit", async(event) => {
 
         //Zera todos os campos do formulário HTML
         formEntrar.reset(); 
+
+        window.location.href= 'painel.html';
     } catch (error) {
         console.log(error);
     }
