@@ -1,16 +1,17 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Login | Sabor da Terra Tapajós</title>
+    <meta name="description" content="Acesse sua conta e acompanhe pedidos, entregas e ofertas exclusivas.">
+    <title>Entrar</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
-
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=Playfair+Display:wght@600;700;800&display=swap"
+        rel="stylesheet">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 
     <style>
@@ -26,540 +27,742 @@
             --texto-claro: #687261;
             --borda: #dce7d3;
             --sombra: 0 10px 30px rgba(27, 48, 20, 0.10);
+            --sombra-forte: 0 18px 45px rgba(15, 35, 10, 0.20);
         }
 
         * {
-            margin: 0;
-            padding: 0;
             box-sizing: border-box;
         }
 
-        body {
-            min-height: 100vh;
-            font-family: "DM Sans", Arial, sans-serif;
-            background: var(--creme);
-            color: var(--texto);
+        html {
+            scroll-behavior: smooth;
         }
 
-        button, input {
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--texto);
+            background-color: var(--creme);
+            font-family: "DM Sans", Arial, Helvetica, sans-serif;
+        }
+
+        button,
+        input {
             font: inherit;
         }
 
-        /* LAYOUT PRINCIPAL */
-
-        .login-container {
-            display: grid;
-            grid-template-columns: 1.05fr 0.95fr;
-            min-height: 100vh;
+        button {
+            cursor: pointer;
         }
 
-        /* PAINEL ESQUERDO */
+        img {
+            max-width: 100%;
+        }
 
-        .login-banner {
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            clip-path: inset(50%);
+        }
+
+        .login-page {
+            display: grid;
+            min-height: 100vh;
+            grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+        }
+
+        .login-visual {
             position: relative;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            min-height: 100vh;
             overflow: hidden;
-            padding: 45px 55px;
+            padding: 48px 56px;
             color: var(--branco);
-
             background:
-                linear-gradient(
-                    145deg,
-                    rgba(22, 51, 17, 0.91),
-                    rgba(48, 85, 30, 0.72)
-                ),
-                url("https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=85")
-                center / cover no-repeat;
+                linear-gradient(115deg,
+                    rgba(18, 45, 13, 0.93) 0%,
+                    rgba(28, 62, 18, 0.82) 48%,
+                    rgba(32, 75, 22, 0.65) 100%),
+                url("https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1400&q=80") center / cover no-repeat;
         }
 
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            color: var(--branco);
-            font-size: 1.45rem;
-            font-weight: 800;
-            text-decoration: none;
-        }
-
-        .brand i {
-            color: var(--lima);
-            font-size: 31px;
-        }
-
-        .banner-content {
-            max-width: 510px;
-            margin: auto 0;
-            padding: 70px 0;
-        }
-
-        .banner-tag {
+        .login-brand {
             display: inline-flex;
             align-items: center;
             gap: 7px;
-            margin-bottom: 24px;
-            padding: 9px 15px;
-            border: 1px solid rgba(255,255,255,0.25);
+            color: var(--branco);
+            font-size: 1.28rem;
+            font-weight: 800;
+            letter-spacing: -0.4px;
+        }
+
+        .login-brand i {
+            color: var(--lima);
+            font-size: 28px;
+        }
+
+        .login-visual-content {
+            position: relative;
+            z-index: 1;
+            max-width: 560px;
+        }
+
+        .login-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin-bottom: 18px;
+            padding: 8px 13px;
+            border: 1px solid rgba(255, 255, 255, 0.20);
             border-radius: 50px;
-            background: rgba(255,255,255,0.13);
+            background-color: rgba(255, 255, 255, 0.13);
             color: #f6ffef;
-            font-size: 0.8rem;
-            font-weight: 700;
-        }
-
-        .banner-content h1 {
-            margin-bottom: 22px;
-            font-family: "Playfair Display", Georgia, serif;
-            font-size: clamp(2.8rem, 4.5vw, 4.4rem);
-            line-height: 1.12;
-            font-weight: 800;
-        }
-
-        .banner-content h1 span {
-            color: var(--lima);
-        }
-
-        .banner-content p {
-            max-width: 430px;
-            color: rgba(255,255,255,0.87);
-            font-size: 1.02rem;
-            line-height: 1.8;
-        }
-
-        .banner-bottom {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding-top: 25px;
-            border-top: 1px solid rgba(255,255,255,0.2);
-            color: rgba(255,255,255,0.78);
             font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.2px;
         }
 
-        .banner-bottom i {
+        .login-tag i {
+            font-size: 18px;
             color: var(--lima);
         }
 
-        /* PAINEL DIREITO */
-
-        .login-area {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 55px 35px;
-            background: var(--creme);
-        }
-
-        .login-box {
-            width: 100%;
-            max-width: 405px;
-        }
-
-        .mobile-brand {
-            display: none;
-        }
-
-        .login-header {
-            margin-bottom: 38px;
-        }
-
-        .login-header span {
-            display: block;
-            margin-bottom: 12px;
-            color: var(--verde-medio);
-            font-size: 0.77rem;
-            font-weight: 800;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-        }
-
-        .login-header h2 {
-            margin-bottom: 12px;
-            color: var(--verde-escuro);
+        .login-visual h1 {
+            margin: 0;
+            color: var(--branco);
             font-family: "Playfair Display", Georgia, serif;
-            font-size: 2.65rem;
+            font-size: clamp(2.35rem, 4vw, 3.7rem);
             font-weight: 800;
+            line-height: 1.08;
+            text-shadow: 0 3px 15px rgba(0, 0, 0, 0.22);
         }
 
-        .login-header p {
-            color: var(--texto-claro);
-            font-size: 0.94rem;
+        .login-visual p {
+            max-width: 500px;
+            margin: 20px 0 0;
+            color: rgba(255, 255, 255, 0.89);
+            font-size: 1.03rem;
             line-height: 1.7;
         }
 
-        /* FORMULÁRIO */
-
-        .form-group {
-            margin-bottom: 23px;
+        .login-highlights {
+            display: grid;
+            gap: 13px;
+            margin-top: 38px;
         }
 
-        .form-group label {
+        .highlight-item {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 14px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 14px;
+            background-color: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(8px);
+        }
+
+        .highlight-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 42px;
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            background-color: rgba(168, 223, 101, 0.22);
+            color: var(--lima);
+        }
+
+        .highlight-item strong {
             display: block;
-            margin-bottom: 9px;
-            color: var(--texto);
-            font-size: 0.87rem;
-            font-weight: 700;
+            font-size: 0.95rem;
         }
 
-        .input-container {
+        .highlight-item small {
+            color: rgba(255, 255, 255, 0.78);
+            font-size: 0.78rem;
+        }
+
+        .login-visual-footer {
             position: relative;
+            z-index: 1;
+            margin-top: 38px;
+            color: rgba(255, 255, 255, 0.68);
+            font-size: 0.78rem;
         }
 
-        .input-container i {
+        .login-panel {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 48px 28px;
+        }
+
+        .login-card {
+            width: min(100%, 470px);
+            padding: 38px 34px;
+            border: 1px solid var(--borda);
+            border-radius: 24px;
+            background-color: var(--branco);
+            box-shadow: var(--sombra-forte);
+        }
+
+        .login-card-header {
+            margin-bottom: 27px;
+        }
+
+        .login-eyebrow {
+            display: inline-block;
+            margin-bottom: 8px;
+            color: var(--verde-medio);
+            font-size: 0.76rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .login-card h2 {
+            margin: 0;
+            color: var(--verde-escuro);
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: clamp(1.9rem, 3vw, 2.35rem);
+            font-weight: 800;
+            line-height: 1.15;
+        }
+
+        .login-card-header p {
+            margin: 10px 0 0;
+            color: var(--texto-claro);
+            font-size: 0.95rem;
+            line-height: 1.65;
+        }
+
+        .form-field {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+            color: var(--verde-escuro);
+            font-size: 0.85rem;
+            font-weight: 800;
+        }
+
+        .form-label i {
+            color: var(--verde-medio);
+            font-size: 20px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrapper i.leading-icon {
             position: absolute;
-            top: 50%;
-            left: 16px;
-            transform: translateY(-50%);
+            left: 15px;
             color: var(--verde-medio);
             font-size: 21px;
+            pointer-events: none;
         }
 
-        .input-container input {
+        .form-input {
             width: 100%;
-            height: 54px;
-            padding: 0 45px;
+            min-height: 52px;
+            padding: 0 15px 0 48px;
             border: 1px solid var(--borda);
-            border-radius: 10px;
-            outline: none;
-            background: var(--branco);
+            border-radius: 12px;
+            background-color: var(--creme);
             color: var(--texto);
-            font-size: 0.91rem;
-            transition: 0.2s ease;
+            font-size: 0.95rem;
+            transition:
+                border-color 0.2s ease,
+                background-color 0.2s ease,
+                box-shadow 0.2s ease;
         }
 
-        .input-container input:focus {
+        .form-input::placeholder {
+            color: #9aa690;
+        }
+
+        .form-input:focus {
+            outline: 0;
             border-color: var(--verde-medio);
-            box-shadow: 0 0 0 3px rgba(77,112,43,0.12);
+            background-color: var(--branco);
+            box-shadow: 0 0 0 3px rgba(77, 112, 43, 0.13);
         }
 
-        .input-container input::placeholder {
-            color: #a0a99a;
+        .form-input:invalid:not(:placeholder-shown) {
+            border-color: #c96b6b;
         }
 
-        /* OPÇÕES */
+        .toggle-password {
+            position: absolute;
+            right: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border: 0;
+            border-radius: 10px;
+            background: transparent;
+            color: var(--texto-claro);
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .toggle-password:hover {
+            background-color: var(--verde-claro);
+            color: var(--verde);
+        }
+
+        .field-error {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            margin-top: 7px;
+            color: #b64747;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .field-error.visible {
+            display: flex;
+        }
 
         .form-options {
             display: flex;
-            justify-content: flex-end;
-            margin: 0 0 28px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin: 4px 0 22px;
+            font-size: 0.84rem;
         }
 
-        .form-options a {
-            color: var(--verde-medio);
-            font-size: 0.82rem;
+        .remember-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--texto-claro);
+            font-weight: 600;
+        }
+
+        .remember-label input {
+            width: 17px;
+            height: 17px;
+            margin: 0;
+            accent-color: var(--verde-medio);
+        }
+
+        .forgot-link {
+            color: var(--verde);
             font-weight: 700;
             text-decoration: none;
         }
 
-        .form-options a:hover {
+        .forgot-link:hover,
+        .create-account:hover {
+            color: var(--verde-medio);
             text-decoration: underline;
         }
 
-        /* BOTÃO */
-
         .btn-login {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            width: 100%;
-            height: 54px;
-            border: none;
-            border-radius: 10px;
-            background: var(--verde);
-            color: var(--branco);
-            font-size: 0.93rem;
-            font-weight: 800;
-            transition: 0.2s ease;
-        }
-
-        .btn-login:hover {
-            background: var(--verde-escuro);
-            transform: translateY(-2px);
-            box-shadow: var(--sombra);
-        }
-
-        .btn-login i {
-            font-size: 20px;
-        }
-
-        .btn-login:focus-visible,
-        .form-options a:focus-visible,
-        .brand:focus-visible {
-            outline: 3px solid var(--lima);
-            outline-offset: 4px;
-        }
-
-        /* DIVISOR */
-
-        .login-divider {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            margin: 30px 0;
-            color: #98a18f;
-            font-size: 0.76rem;
-        }
-
-        .login-divider::before,
-        .login-divider::after {
-            content: "";
-            flex: 1;
-            height: 1px;
-            background: var(--borda);
-        }
-
-        .security-info {
-            display: flex;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
+            width: 100%;
+            min-height: 52px;
+            border: 0;
+            border-radius: 10px;
+            background-color: var(--lima);
+            color: var(--verde-escuro);
+            font-size: 0.95rem;
+            font-weight: 800;
+            transition:
+                background-color 0.2s ease,
+                transform 0.2s ease,
+                box-shadow 0.2s ease;
+        }
+
+        .btn-login:hover {
+            background-color: #96cd56;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(27, 48, 20, 0.14);
+        }
+
+        .btn-login:focus-visible {
+            outline: 3px solid rgba(77, 112, 43, 0.35);
+            outline-offset: 2px;
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin: 24px 0 18px;
             color: var(--texto-claro);
-            font-size: 0.79rem;
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
         }
 
-        .security-info i {
-            color: var(--verde-medio);
-            font-size: 18px;
+        .divider::before,
+        .divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background-color: var(--borda);
         }
 
-        /* RODAPÉ */
+        .social-login {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 11px;
+        }
 
-        .login-copyright {
-            margin-top: 55px;
-            color: #929b8a;
-            font-size: 0.74rem;
+        .social-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 46px;
+            border: 1px solid var(--borda);
+            border-radius: 10px;
+            background-color: var(--branco);
+            color: var(--verde-escuro);
+            font-size: 0.86rem;
+            font-weight: 700;
+            transition:
+                background-color 0.2s ease,
+                border-color 0.2s ease,
+                transform 0.2s ease;
+        }
+
+        .social-button:hover {
+            border-color: var(--verde-medio);
+            background-color: var(--verde-claro);
+            transform: translateY(-2px);
+        }
+
+        .create-account {
+            margin: 25px 0 0;
+            color: var(--texto-claro);
+            font-size: 0.88rem;
             text-align: center;
         }
 
-        /* RESPONSIVIDADE */
+        .create-account a {
+            color: var(--verde);
+            font-weight: 800;
+            text-decoration: none;
+        }
 
-        @media (max-width: 900px) {
-            .login-container {
-                grid-template-columns: 0.9fr 1.1fr;
-            }
+        .form-alert {
+            display: none;
+            align-items: flex-start;
+            gap: 9px;
+            margin-bottom: 20px;
+            padding: 13px 15px;
+            border: 1px solid #f0c8c8;
+            border-radius: 12px;
+            background-color: #fff5f5;
+            color: #a84242;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
 
-            .login-banner {
-                padding: 35px;
-            }
+        .form-alert.visible {
+            display: flex;
+        }
 
-            .banner-content h1 {
-                font-size: 3rem;
-            }
+        .form-alert i {
+            margin-top: 1px;
+            font-size: 19px;
+        }
 
-            .login-area {
-                padding: 40px 25px;
+        .form-success {
+            display: none;
+            align-items: flex-start;
+            gap: 9px;
+            margin-bottom: 20px;
+            padding: 13px 15px;
+            border: 1px solid #b8d8a6;
+            border-radius: 12px;
+            background-color: var(--verde-claro);
+            color: var(--verde-escuro);
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .form-success.visible {
+            display: flex;
+        }
+
+        .form-success i {
+            margin-top: 1px;
+            color: var(--verde-medio);
+            font-size: 19px;
+        }
+
+        .loading .btn-login {
+            pointer-events: none;
+            opacity: 0.72;
+        }
+
+        .loading .btn-login .button-label {
+            display: none;
+        }
+
+        .loading .btn-login .button-loading {
+            display: inline-flex;
+        }
+
+        .button-loading {
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .spinner {
+            width: 17px;
+            height: 17px;
+            border: 2px solid rgba(32, 56, 23, 0.25);
+            border-top-color: var(--verde-escuro);
+            border-radius: 50%;
+            animation: spin 0.75s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
             }
         }
 
-        @media (max-width: 650px) {
-            .login-container {
-                display: block;
+        @media (max-width: 992px) {
+            .login-page {
+                grid-template-columns: 1fr;
             }
 
-            .login-banner {
+            .login-visual {
+                min-height: 380px;
+                padding: 38px 28px;
+            }
+
+            .login-highlights {
                 display: none;
             }
 
-            .login-area {
-                min-height: 100vh;
-                padding: 35px 23px;
-            }
-
-            .login-box {
-                max-width: 430px;
-            }
-
-            .mobile-brand {
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                margin-bottom: 55px;
-                color: var(--verde-escuro);
-                font-size: 1.2rem;
-                font-weight: 800;
-            }
-
-            .mobile-brand i {
-                color: var(--verde-medio);
-                font-size: 27px;
-            }
-
-            .login-header h2 {
-                font-size: 2.25rem;
-            }
-
-            .login-copyright {
-                margin-top: 40px;
+            .login-panel {
+                padding: 38px 20px 52px;
             }
         }
 
-        @media (max-width: 360px) {
-            .login-area {
-                padding: 30px 17px;
+        @media (max-width: 600px) {
+            .login-visual {
+                min-height: 330px;
+                padding: 30px 22px;
             }
 
-            .login-header h2 {
-                font-size: 1.95rem;
+            .login-brand {
+                font-size: 1.05rem;
+            }
+
+            .login-brand i {
+                font-size: 24px;
+            }
+
+            .login-visual h1 {
+                font-size: 2.15rem;
+            }
+
+            .login-visual p {
+                font-size: 0.92rem;
+            }
+
+            .login-card {
+                padding: 28px 20px;
+                border-radius: 20px;
+            }
+
+            .form-options {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .social-login {
+                grid-template-columns: 1fr;
             }
         }
     </style>
 </head>
 
 <body>
-
-    <main class="login-container">
-
-        <!-- PAINEL ESQUERDO -->
-        <section class="login-banner">
-
-            <a href="/" class="brand">
-                <i class="material-icons">eco</i>
-                Sabor da Terra Tapajós
+    <main class="login-page">
+        <section class="login-visual" aria-labelledby="login-title">
+            <a class="login-brand" href="./index.html" aria-label="Voltar para a página inicial">
+                <i class="material-icons" aria-hidden="true">eco</i>
+                Entrar
             </a>
 
-            <div class="banner-content">
+            <div class="login-visual-content">
+                <span class="login-tag">
+                    <i class="material-icons" aria-hidden="true">local_shipping</i>
+                    Entrega rápida e produtos frescos
+                </span>
 
-                <div class="banner-tag">
-                    <i class="material-icons">spa</i>
-                    Qualidade e confiança
-                </div>
-
-                <h1>
-                    O melhor da natureza
-                    <span>perto de você.</span>
-                </h1>
+                <h1 id="login-title">Bem-vindo de volta à sua feira online</h1>
 
                 <p>
-                    Acesse sua conta e descubra uma experiência
-                    especial de compras, com praticidade,
-                    qualidade e produtos selecionados.
+                    Acesse sua conta para acompanhar pedidos, salvar endereços de entrega,
+                    revisar favoritos e aproveitar ofertas selecionadas.
                 </p>
 
-            </div>
-
-            <div class="banner-bottom">
-                <i class="material-icons">verified_user</i>
-                Uma experiência de compra simples e segura.
-            </div>
-
-        </section>
-
-        <!-- PAINEL DIREITO -->
-        <section class="login-area">
-
-            <div class="login-box">
-
-                <div class="mobile-brand">
-                    <i class="material-icons">eco</i>
-                    Sabor da Terra Tapajós
-                </div>
-
-                <header class="login-header">
-
-                    <span>Área do cliente</span>
-
-                    <h2>Bem-vindo!</h2>
-
-                    <p>
-                        Informe seus dados abaixo para acessar
-                        sua conta e continuar de onde parou.
-                    </p>
-
-                </header>
-
-                <!-- FORMULÁRIO ORIGINAL -->
-                <form id="formEntrar">
-
-                    <div class="form-group">
-
-                        <label for="email">Seu e-mail</label>
-
-                        <div class="input-container">
-
-                            <i class="material-icons" aria-hidden="true">
-                                mail_outline
-                            </i>
-
-                            <input
-                                id="email"
-                                type="email"
-                                name="email"
-                                placeholder="exemplo@email.com"
-                                autocomplete="email"
-                                required
-                            >
-
+                <div class="login-highlights">
+                    <div class="highlight-item">
+                        <span class="highlight-icon" aria-hidden="true">
+                            <i class="material-icons">shopping_bag</i>
+                        </span>
+                        <div>
+                            <strong>Acompanhe seus pedidos</strong>
+                            <small>Veja o status e o histórico das suas compras</small>
                         </div>
-
                     </div>
 
-                    <div class="form-group">
+                    <div class="highlight-item">
+                        <span class="highlight-icon" aria-hidden="true">
+                            <i class="material-icons">favorite</i>
+                        </span>
+                        <div>
+                            <strong>Salve seus favoritos</strong>
+                            <small>Encontre rapidamente os produtos que você mais gosta</small>
+                        </div>
+                    </div>
 
-                        <label for="senha">Sua senha</label>
+                    <div class="highlight-item">
+                        <span class="highlight-icon" aria-hidden="true">
+                            <i class="material-icons">bolt</i>
+                        </span>
+                        <div>
+                            <strong>Finalize com mais agilidade</strong>
+                            <small>Checkout mais rápido com seus dados salvos</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-                        <div class="input-container">
+            <p class="login-visual-footer">
+                Produtos selecionados com cuidado, do campo até a sua casa.
+            </p>
+        </section>
 
-                            <i class="material-icons" aria-hidden="true">
-                                lock_outline
-                            </i>
+        <section class="login-panel" aria-labelledby="form-title">
+            <div class="login-card">
+                <header class="login-card-header">
+                    <span class="login-eyebrow">Acesso do Vendedor</span>
+                    <h2 id="form-title">Entrar na sua conta</h2>
+                    <p>Informe seus dados para continuar suas compras.</p>
+                </header>
 
-                            <input
-                                id="senha"
-                                type="password"
-                                name="senha"
-                                placeholder="Digite sua senha"
-                                autocomplete="current-password"
-                                required
-                            >
+                <div class="form-alert" id="formAlert" role="alert" aria-live="assertive">
+                    <i class="material-icons" aria-hidden="true">error_outline</i>
+                    <span id="formAlertText">Não foi possível entrar. Verifique seus dados e tente novamente.</span>
+                </div>
 
+                <div class="form-success" id="formSuccess" role="status" aria-live="polite">
+                    <i class="material-icons" aria-hidden="true">check_circle</i>
+                    <span>Login realizado com sucesso. Redirecionando…</span>
+                </div>
+
+                <form id="formEntrar" novalidate>
+                    <div class="form-field">
+                        <label class="form-label" for="email">
+                            <span>E-mail</span>
+                            <i class="material-icons" aria-hidden="true">mail_outline</i>
+                        </label>
+
+                        <div class="input-wrapper">
+                            <i class="material-icons leading-icon" aria-hidden="true">person_outline</i>
+                            <input class="form-input" id="email" name="email" type="email" autocomplete="email"
+                                inputmode="email" placeholder="seu@email.com" aria-describedby="emailError" required>
                         </div>
 
+                        <p class="field-error" id="emailError">
+                            <i class="material-icons" aria-hidden="true">info</i>
+                            Informe um e-mail válido.
+                        </p>
+                    </div>
+
+                    <div class="form-field">
+                        <label class="form-label" for="senha">
+                            <span>Senha</span>
+                            <i class="material-icons" aria-hidden="true">lock_outline</i>
+                        </label>
+
+                        <div class="input-wrapper">
+                            <i class="material-icons leading-icon" aria-hidden="true">lock_outline</i>
+                            <input class="form-input" id="senha" name="senha" type="password"
+                                autocomplete="current-password" placeholder="Digite sua senha"
+                                aria-describedby="senhaError" minlength="6" required>
+                            <button class="toggle-password" id="toggleSenha" type="button" aria-label="Mostrar senha"
+                                aria-pressed="false">
+                                <i class="material-icons" id="toggleSenhaIcon" aria-hidden="true">visibility</i>
+                            </button>
+                        </div>
+
+                        <p class="field-error" id="senhaError">
+                            <i class="material-icons" aria-hidden="true">info</i>
+                            A senha deve ter pelo menos 6 caracteres.
+                        </p>
                     </div>
 
                     <div class="form-options">
+                        <label class="remember-label" for="lembrar">
+                            <input id="lembrar" name="lembrar" type="checkbox">
+                            Manter conectado
+                        </label>
 
-                        <a href="#">
-                            Esqueceu sua senha?
+                        <a class="forgot-link" href="./recuperar-senha.html">
+                            Esqueci minha senha
                         </a>
-
                     </div>
 
-                    <button type="submit" class="btn-login">
-
-                        Entrar na minha conta
-
-                        <i class="material-icons" aria-hidden="true">
-                            arrow_forward
-                        </i>
-
+                    <button class="btn-login" type="submit">
+                        <span class="button-label">Acessar</span>
+                        <span class="button-loading" aria-hidden="true">
+                            <span class="spinner"></span>
+                            Entrando…
+                        </span>
                     </button>
-
                 </form>
 
-                <div class="login-divider">
-                    ACESSO PROTEGIDO
-                </div>
 
-                <div class="security-info">
-                    <i class="material-icons">lock</i>
-                    Seus dados são tratados com segurança.
-                </div>
 
-                <div class="login-copyright">
-                    © 2026 Minha Loja. Todos os direitos reservados.
-                </div>
-
+                <p class="create-account">
+                    Ainda não tem uma conta?
+                    <a href="./cadastrar.html">Criar conta</a>
+                </p>
             </div>
-
         </section>
-
     </main>
 
     <script src="./entrar.js"></script>
-
 </body>
+
 </html>

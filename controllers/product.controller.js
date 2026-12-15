@@ -35,7 +35,7 @@ const ProductController = {
                 badge: badge
             };
 
-            const [id] = await db('products').insert(dados);
+            const id = await db.inserir('products', dados, 'id');
 
             res.status(201).json({ mensagem: "produto cadastrado", id });
         } catch (error) {
@@ -61,7 +61,7 @@ const ProductController = {
      * @param {*} res 
      */
     async atualizar(req, res) {
-
+       
         try {
             const {
                 name,
@@ -73,6 +73,8 @@ const ProductController = {
                 badge
             } = req.body;
 
+            const image = req.file;
+
             const dados = {
                 name: name,
                 category: category,
@@ -83,10 +85,11 @@ const ProductController = {
                 badge: badge
             };
 
-            if (req.file) {
-                const image = req.file;
+            if(req.file){
                 dados.image = `/uploads/${image.filename}`;
             }
+
+            console.log(`Dados recebidos: \n${JSON.stringify({ dados, image }, null, 2)}`)
 
             await db('products')
                 .where({ id: req.params.id })

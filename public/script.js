@@ -1,69 +1,77 @@
+const ROTA = "/api/produto/listar";
+
+document.addEventListener("DOMContentLoaded", carregarProdutos);
+
 /* =========================================================
-   CONFIGURAÇÃO
+   DADOS DOS PRODUTOS
    ========================================================= */
 
-const ROTA = "http://localhost:3000/api/produto/listar";
+let products = [];
 
+async function carregarProdutos() {
+    const productGrid = document.getElementById("productGrid");
+
+    try {
+        const response = await fetch(ROTA);
+
+        if (!response.ok) {
+            throw new Error(`ERRO HTTP ${response.status}`);
+        }
+
+        products = await response.json();
+
+        if (!Array.isArray(products)) {
+            throw new Error("A API não retornou uma lista de produtos válida.");
+        }
+
+        console.log("Produtos carregados:", products);
+
+        renderProducts();
+    } catch (error) {
+        console.error("Erro ao carregar produtos:", error);
+
+        if (productGrid) {
+            productGrid.innerHTML = `
+                <p class="error-message">
+                    Não foi possível carregar os produtos. ${error}
+                </p>
+            `;
+        }
+    }
+}
 
 /* =========================================================
    ESTADO DA APLICAÇÃO
    ========================================================= */
-
-let products = [];
 
 let activeCategory = "todos";
 let currentSearch = "";
 let currentSort = "default";
 let showingAllProducts = false;
 
+let favorites = normalizeIdArray(
+    JSON.parse(localStorage.getItem("saborFavorites")) || []
+);
 
-/**
- * Lê e valida dados do localStorage.
- * Se o dado estiver ausente, corrompido ou não for array,
- * retorna uma lista vazia.
- */
-function lerStorage(chave) {
-    try {
-        const dado = JSON.parse(localStorage.getItem(chave));
+let cart = normalizeCart(
+    JSON.parse(localStorage.getItem("saborCart")) || []
+);
 
-        return Array.isArray(dado) ? dado : [];
-    } catch (error) {
-        console.warn(`Não foi possível ler "${chave}" do localStorage.`, error);
-        return [];
-    }
+function normalizeIdArray(value) {
+    if (!Array.isArray(value)) return [];
+    return value.map(Number).filter((id) => !Number.isNaN(id));
 }
 
-/**
- * Converte IDs antigos salvos como string para número.
- * Exemplo: ["1", 2] -> [1, 2]
- */
-function normalizarIds(lista) {
-    return lista
-        .map((id) => Number(id))
-        .filter((id) => Number.isInteger(id) && id > 0);
-}
+function normalizeCart(value) {
+    if (!Array.isArray(value)) return [];
 
-/**
- * Garante que o carrinho tenha apenas itens válidos.
- */
-function normalizarCarrinho(lista) {
-    return lista
+    return value
         .map((item) => ({
-            id: Number(item?.id),
-            quantity: Number(item?.quantity)
+            id: Number(item.id),
+            quantity: Number(item.quantity) || 1
         }))
-        .filter(
-            (item) =>
-                Number.isInteger(item.id) &&
-                item.id > 0 &&
-                Number.isInteger(item.quantity) &&
-                item.quantity > 0
-        );
+        .filter((item) => !Number.isNaN(item.id));
 }
-
-let favorites = normalizarIds(lerStorage("saborFavorites"));
-let cart = normalizarCarrinho(lerStorage("saborCart"));
-
 
 /* =========================================================
    ELEMENTOS DO DOM
@@ -89,9 +97,6 @@ const cepInput = document.getElementById("cepInput");
 const cepButtonText = document.getElementById("cepButtonText");
 
 const newsletterForm = document.getElementById("newsletterForm");
-const checkoutButton = document.getElementById("checkoutButton");
-const currentYear = document.getElementById("currentYear");
-
 
 /* =========================================================
    FUNÇÕES AUXILIARES
@@ -100,7 +105,7 @@ const currentYear = document.getElementById("currentYear");
 function formatPrice(value) {
     const price = Number(value);
 
-    if (!Number.isFinite(price)) {
+    if (Number.isNaN(price)) {
         return "Preço indisponível";
     }
 
@@ -110,36 +115,17 @@ function formatPrice(value) {
     });
 }
 
-/**
- * Evita XSS ao inserir textos vindos da API no HTML.
- */
-function escapeHTML(texto) {
-    return String(texto ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-}
-
 function saveFavorites() {
-    try {
-        localStorage.setItem("saborFavorites", JSON.stringify(favorites));
-    } catch (error) {
-        console.error("Erro ao salvar favoritos:", error);
-    }
+    localStorage.setItem("saborFavorites", JSON.stringify(favorites));
 }
 
 function saveCart() {
-    try {
-        localStorage.setItem("saborCart", JSON.stringify(cart));
-    } catch (error) {
-        console.error("Erro ao salvar carrinho:", error);
-    }
+    localStorage.setItem("saborCart", JSON.stringify(cart));
 }
 
 function getProductById(id) {
-    return products.find((product) => product.id === Number(id));
+    const productId = Number(id);
+    return products.find((product) => Number(product.id) === productId);
 }
 
 function showToast(message) {
@@ -155,126 +141,41 @@ function showToast(message) {
     });
 }
 
-function scrollToProducts() {
-    const produtos = document.getElementById("produtos");
-
-    if (produtos) {
-        produtos.scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-        });
-    }
-}
-
-function resetCategoryButtons() {
-    document.querySelectorAll(".category").forEach((category) => {
-        category.classList.remove("active");
-
-        if (category.dataset.category === "todos") {
-            category.classList.add("active");
-        }
-    });
-}
-
-
 /* =========================================================
-   CARREGAR PRODUTOS DA API
-   ========================================================= */
-
-async function carregarProdutos() {
-    try {
-        const response = await fetch(ROTA);
-
-        if (!response.ok) {
-            throw new Error(`ERRO HTTP ${response.status}`);
-        }
-
-        const dados = await response.json();
-
-        if (!Array.isArray(dados)) {
-            throw new Error("A API não devolveu uma lista de produtos.");
-        }
-
-        products = dados
-            .map((produto) => ({
-                ...produto,
-                id: Number(produto.id),
-                price: Number(produto.price),
-                oldPrice:
-                    produto.oldPrice !== null &&
-                    produto.oldPrice !== undefined &&
-                    produto.oldPrice !== ""
-                        ? Number(produto.oldPrice)
-                        : null
-            }))
-            .filter(
-                (produto) =>
-                    Number.isInteger(produto.id) &&
-                    produto.id > 0 &&
-                    Number.isFinite(produto.price)
-            );
-
-        console.log("Produtos carregados:", products);
-
-        // Remove do carrinho produtos que não existem mais na API.
-        cart = cart.filter((item) => getProductById(item.id));
-
-        saveCart();
-
-        renderProducts();
-        updateCart();
-    } catch (error) {
-        console.error("Erro ao carregar produtos:", error);
-
-        if (productGrid) {
-            productGrid.innerHTML = `
-                <p class="error-message">
-                    Não foi possível carregar os produtos.
-                    Verifique se a API está em execução.
-                </p>
-            `;
-        }
-
-        if (emptyState) {
-            emptyState.classList.remove("hide");
-        }
-
-        if (productsMessage) {
-            productsMessage.textContent =
-                "Não foi possível conectar ao servidor de produtos.";
-        }
-    }
-}
-
-
-/* =========================================================
-   INÍCIO ÚNICO + MATERIALIZE
+   MATERIALIZE
    ========================================================= */
 
 document.addEventListener("DOMContentLoaded", function () {
     if (typeof M !== "undefined") {
-        M.Sidenav.init(document.querySelectorAll(".sidenav"));
+        if (M.Sidenav) {
+            M.Sidenav.init(document.querySelectorAll(".sidenav"));
+        }
 
-        M.Modal.init(document.querySelectorAll(".modal"), {
-            opacity: 0.55
-        });
+        if (M.Modal) {
+            M.Modal.init(document.querySelectorAll(".modal"), {
+                opacity: 0.55
+            });
+        }
 
-        M.Dropdown.init(document.querySelectorAll(".dropdown-trigger"), {
-            coverTrigger: false,
-            constrainWidth: false,
-            alignment: "right",
-            closeOnClick: true
-        });
+        if (M.Dropdown) {
+            M.Dropdown.init(document.querySelectorAll(".dropdown-trigger"), {
+                coverTrigger: false,
+                constrainWidth: false,
+                alignment: "right",
+                closeOnClick: true
+            });
+        }
     }
+
+    const currentYear = document.getElementById("currentYear");
 
     if (currentYear) {
         currentYear.textContent = new Date().getFullYear();
     }
 
+    renderProducts();
     updateCart();
-    carregarProdutos();
 });
-
 
 /* =========================================================
    FILTRO E RENDERIZAÇÃO DOS PRODUTOS
@@ -289,42 +190,36 @@ function getFilteredProducts() {
         );
     }
 
-    const term = currentSearch.trim().toLowerCase();
+    if (currentSearch.trim() !== "") {
+        const term = currentSearch.toLowerCase().trim();
 
-    if (term !== "") {
         filteredProducts = filteredProducts.filter((product) => {
-            const name = String(product.name ?? "").toLowerCase();
-            const category = String(product.category ?? "").toLowerCase();
+            const name = String(product.name || "").toLowerCase();
+            const category = String(product.category || "").toLowerCase();
             const categoryLabel = String(
-                product.categoryLabel ?? ""
+                product.categoryLabel || ""
             ).toLowerCase();
 
             return (
                 name.includes(term) ||
-                category.includes(term) ||
-                categoryLabel.includes(term)
+                categoryLabel.includes(term) ||
+                category.includes(term)
             );
         });
     }
 
     if (currentSort === "az") {
         filteredProducts.sort((a, b) =>
-            String(a.name ?? "").localeCompare(
-                String(b.name ?? ""),
-                "pt-BR",
-                {
-                    sensitivity: "base"
-                }
-            )
+            String(a.name).localeCompare(String(b.name), "pt-BR")
         );
     }
 
     if (currentSort === "price-asc") {
-        filteredProducts.sort((a, b) => a.price - b.price);
+        filteredProducts.sort((a, b) => Number(a.price) - Number(b.price));
     }
 
     if (currentSort === "price-desc") {
-        filteredProducts.sort((a, b) => b.price - a.price);
+        filteredProducts.sort((a, b) => Number(b.price) - Number(a.price));
     }
 
     return filteredProducts;
@@ -357,87 +252,70 @@ function renderProducts() {
 
     emptyState.classList.add("hide");
 
-    let html = "";
-
     visibleProducts.forEach((product) => {
-        const isFavorite = favorites.includes(product.id);
-        const name = escapeHTML(product.name);
+        const isFavorite = favorites.includes(Number(product.id));
 
-        const oldPriceHTML =
-            product.oldPrice && product.oldPrice > product.price
-                ? `<span class="price-old">${formatPrice(product.oldPrice)}</span>`
-                : "";
-
-        const badgeHTML = product.badge
-            ? `<span class="product-badge">${escapeHTML(product.badge)}</span>`
+        const oldPriceHTML = product.oldPrice
+            ? `<span class="price-old">${formatPrice(product.oldPrice)}</span>`
             : "";
 
-        html += `
-            <article class="product-card">
-                <div class="product-image-wrapper">
-                    ${badgeHTML}
+        const badgeHTML = product.badge
+            ? `<span class="product-badge">${product.badge}</span>`
+            : "";
 
-                    <button
-                        class="favorite ${isFavorite ? "active" : ""}"
-                        type="button"
-                        data-favorite="${product.id}"
-                        aria-label="${
-                            isFavorite
-                                ? `Remover ${name} dos favoritos`
-                                : `Adicionar ${name} aos favoritos`
-                        }"
-                        title="${
-                            isFavorite
-                                ? "Remover dos favoritos"
-                                : "Adicionar aos favoritos"
-                        }"
-                    >
-                        <i class="material-icons">
-                            ${isFavorite ? "favorite" : "favorite_border"}
-                        </i>
-                    </button>
+        const article = document.createElement("article");
+        article.className = "product-card";
+        article.innerHTML = `
+            <div class="product-image-wrapper">
+                ${badgeHTML}
 
-                    <img
-                        class="product-image"
-                        src="${escapeHTML(product.image)}"
-                        alt="${name}"
-                        loading="lazy"
-                    >
+                <button
+                    class="favorite ${isFavorite ? "active" : ""}"
+                    type="button"
+                    data-favorite="${product.id}"
+                    aria-label="Adicionar ${product.name} aos favoritos"
+                    title="Adicionar aos favoritos"
+                >
+                    <i class="material-icons">
+                        ${isFavorite ? "favorite" : "favorite_border"}
+                    </i>
+                </button>
+
+                <img
+                    class="product-image"
+                    src="${product.image}"
+                    alt="${product.name}"
+                    loading="lazy"
+                >
+            </div>
+
+            <div class="product-info">
+                <span class="product-category">
+                    ${product.categoryLabel}
+                </span>
+
+                <h3>${product.name}</h3>
+
+                <p class="product-unit">${product.unit}</p>
+
+                <div class="price-row">
+                    <span class="price">${formatPrice(product.price)}</span>
+                    ${oldPriceHTML}
                 </div>
 
-                <div class="product-info">
-                    <span class="product-category">
-                        ${escapeHTML(product.categoryLabel)}
-                    </span>
-
-                    <h3>${name}</h3>
-
-                    <p class="product-unit">
-                        ${escapeHTML(product.unit)}
-                    </p>
-
-                    <div class="price-row">
-                        <span class="price">
-                            ${formatPrice(product.price)}
-                        </span>
-
-                        ${oldPriceHTML}
-                    </div>
-
-                    <button
-                        class="btn-add waves-effect"
-                        type="button"
-                        data-add="${product.id}"
-                    >
-                        <i class="material-icons left">add_shopping_cart</i>
-                        Adicionar
-                    </button>
-                </div>
-            </article>
+                <button
+                    class="btn-add waves-effect"
+                    type="button"
+                    data-add="${product.id}"
+                >
+                    <i class="material-icons left">add_shopping_cart</i>
+                    Adicionar
+                </button>
+            </div>
         `;
-    });
 
-    productGrid.innerHTML = html;
+        productGrid.appendChild(article);
+    });
 
     updateProductsMessage(filteredProducts.length);
 
@@ -453,9 +331,7 @@ function renderProducts() {
 }
 
 function updateProductsMessage(quantity) {
-    if (!productsMessage) {
-        return;
-    }
+    if (!productsMessage) return;
 
     const categoryNames = {
         todos: "todos os produtos",
@@ -476,8 +352,7 @@ function updateProductsMessage(quantity) {
 
     if (activeCategory !== "todos") {
         productsMessage.textContent =
-            `Confira ${quantity} opção(ões) em ${
-                categoryNames[activeCategory] || activeCategory
+            `Confira ${quantity} opção(ões) em ${categoryNames[activeCategory] || activeCategory
             }.`;
         return;
     }
@@ -486,14 +361,13 @@ function updateProductsMessage(quantity) {
         "Confira produtos frescos disponíveis para você.";
 }
 
-
 /* =========================================================
    CATEGORIAS
    ========================================================= */
 
 document.querySelectorAll(".category").forEach((button) => {
     button.addEventListener("click", function () {
-        activeCategory = this.dataset.category || "todos";
+        activeCategory = this.dataset.category;
         currentSearch = "";
 
         if (searchInput) {
@@ -509,10 +383,17 @@ document.querySelectorAll(".category").forEach((button) => {
         this.classList.add("active");
 
         renderProducts();
-        scrollToProducts();
+
+        const produtos = document.getElementById("produtos");
+
+        if (produtos) {
+            produtos.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        }
     });
 });
-
 
 /* =========================================================
    BUSCA
@@ -526,9 +407,24 @@ if (searchForm) {
         activeCategory = "todos";
         showingAllProducts = true;
 
-        resetCategoryButtons();
+        document.querySelectorAll(".category").forEach((category) => {
+            category.classList.remove("active");
+
+            if (category.dataset.category === "todos") {
+                category.classList.add("active");
+            }
+        });
+
         renderProducts();
-        scrollToProducts();
+
+        const produtos = document.getElementById("produtos");
+
+        if (produtos) {
+            produtos.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        }
     });
 }
 
@@ -541,7 +437,6 @@ if (searchInput) {
         }
     });
 }
-
 
 /* =========================================================
    ORDENAÇÃO
@@ -559,14 +454,9 @@ document.querySelectorAll("[data-sort]").forEach((button) => {
             "price-desc": "Maior preço"
         };
 
-        showToast(
-            `Ordenado por: <b>${escapeHTML(
-                sortLabels[currentSort] || "Destaques"
-            )}</b>`
-        );
+        showToast(`Ordenado por: <b>${sortLabels[currentSort]}</b>`);
     });
 });
-
 
 /* =========================================================
    MOSTRAR TODOS
@@ -578,27 +468,26 @@ if (showAllProductsButton) {
         renderProducts();
 
         if (!showingAllProducts) {
-            scrollToProducts();
+            const produtos = document.getElementById("produtos");
+
+            if (produtos) {
+                produtos.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+            }
         }
     });
 }
 
-
 /* =========================================================
-   CLIQUES: FAVORITOS, CARRINHO E SUGESTÕES
+   FAVORITOS E ADIÇÃO AO CARRINHO
    ========================================================= */
 
 document.addEventListener("click", function (event) {
-    if (!(event.target instanceof Element)) {
-        return;
-    }
-
     const favoriteButton = event.target.closest("[data-favorite]");
     const addButton = event.target.closest("[data-add]");
     const seasonButton = event.target.closest("[data-search]");
-    const increaseButton = event.target.closest("[data-increase]");
-    const decreaseButton = event.target.closest("[data-decrease]");
-    const removeButton = event.target.closest("[data-remove]");
 
     if (favoriteButton) {
         const productId = Number(favoriteButton.dataset.favorite);
@@ -613,16 +502,15 @@ document.addEventListener("click", function (event) {
 
         saveFavorites();
         renderProducts();
-        return;
     }
 
     if (addButton) {
-        addToCart(Number(addButton.dataset.add));
-        return;
+        const productId = Number(addButton.dataset.add);
+        addToCart(productId);
     }
 
     if (seasonButton) {
-        currentSearch = seasonButton.dataset.search || "";
+        currentSearch = seasonButton.dataset.search;
 
         if (searchInput) {
             searchInput.value = currentSearch;
@@ -631,60 +519,26 @@ document.addEventListener("click", function (event) {
         activeCategory = "todos";
         showingAllProducts = true;
 
-        resetCategoryButtons();
+        document.querySelectorAll(".category").forEach((category) => {
+            category.classList.remove("active");
+
+            if (category.dataset.category === "todos") {
+                category.classList.add("active");
+            }
+        });
+
         renderProducts();
-        scrollToProducts();
-        return;
-    }
 
-    if (increaseButton) {
-        const productId = Number(increaseButton.dataset.increase);
-        const item = cart.find(
-            (cartItem) => cartItem.id === productId
-        );
+        const produtos = document.getElementById("produtos");
 
-        if (item) {
-            item.quantity += 1;
-            saveCart();
-            updateCart();
+        if (produtos) {
+            produtos.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
         }
-
-        return;
-    }
-
-    if (decreaseButton) {
-        const productId = Number(decreaseButton.dataset.decrease);
-        const item = cart.find(
-            (cartItem) => cartItem.id === productId
-        );
-
-        if (item && item.quantity > 1) {
-            item.quantity -= 1;
-        } else {
-            cart = cart.filter(
-                (cartItem) => cartItem.id !== productId
-            );
-        }
-
-        saveCart();
-        updateCart();
-        return;
-    }
-
-    if (removeButton) {
-        const productId = Number(removeButton.dataset.remove);
-
-        cart = cart.filter(
-            (cartItem) => cartItem.id !== productId
-        );
-
-        saveCart();
-        updateCart();
-
-        showToast("Produto removido do carrinho.");
     }
 });
-
 
 /* =========================================================
    CARRINHO
@@ -694,17 +548,17 @@ function addToCart(productId) {
     const product = getProductById(productId);
 
     if (!product) {
-        showToast("Produto indisponível no momento.");
+        showToast("Produto não encontrado.");
         return;
     }
 
-    const item = cart.find((cartItem) => cartItem.id === productId);
+    const item = cart.find((cartItem) => cartItem.id === Number(productId));
 
     if (item) {
         item.quantity += 1;
     } else {
         cart.push({
-            id: productId,
+            id: Number(productId),
             quantity: 1
         });
     }
@@ -712,14 +566,12 @@ function addToCart(productId) {
     saveCart();
     updateCart();
 
-    showToast(
-        `<b>${escapeHTML(product.name)}</b> foi adicionado ao carrinho.`
-    );
+    showToast(`<b>${product.name}</b> foi adicionado ao carrinho.`);
 }
 
 function updateCart() {
     const totalItems = cart.reduce(
-        (sum, item) => sum + item.quantity,
+        (sum, item) => sum + Number(item.quantity),
         0
     );
 
@@ -735,7 +587,7 @@ function updateCart() {
 }
 
 function renderCartItems() {
-    if (!cartItems || !cartEmpty || !cartSummary || !cartTotal) {
+    if (!cartItems || !cartEmpty || !cartSummary || !cartItemsText) {
         return;
     }
 
@@ -744,12 +596,7 @@ function renderCartItems() {
     if (cart.length === 0) {
         cartEmpty.classList.remove("hide");
         cartSummary.classList.add("hide");
-
-        if (cartItemsText) {
-            cartItemsText.textContent = "Seu carrinho está vazio.";
-        }
-
-        cartTotal.textContent = formatPrice(0);
+        cartItemsText.textContent = "Seu carrinho está vazio.";
         return;
     }
 
@@ -757,17 +604,14 @@ function renderCartItems() {
     cartSummary.classList.remove("hide");
 
     const totalItems = cart.reduce(
-        (sum, item) => sum + item.quantity,
+        (sum, item) => sum + Number(item.quantity),
         0
     );
 
-    if (cartItemsText) {
-        cartItemsText.textContent =
-            `${totalItems} item(ns) adicionado(s) ao seu pedido.`;
-    }
+    cartItemsText.textContent =
+        `${totalItems} item(ns) adicionado(s) ao seu pedido.`;
 
     let total = 0;
-    let html = "";
 
     cart.forEach((item) => {
         const product = getProductById(item.id);
@@ -776,68 +620,111 @@ function renderCartItems() {
             return;
         }
 
-        const name = escapeHTML(product.name);
-        const subtotal = product.price * item.quantity;
-
+        const subtotal = Number(product.price) * Number(item.quantity);
         total += subtotal;
 
-        html += `
-            <div class="cart-item">
-                <img
-                    src="${escapeHTML(product.image)}"
-                    alt="${name}"
-                    class="cart-item-image"
+        const cartItemElement = document.createElement("div");
+        cartItemElement.className = "cart-item";
+        cartItemElement.innerHTML = `
+            <img
+                src="${product.image}"
+                alt="${product.name}"
+                class="cart-item-image"
+            >
+
+            <div>
+                <h5>${product.name}</h5>
+                <small>${product.unit}</small>
+
+                <div class="cart-item-price">
+                    ${formatPrice(subtotal)}
+                </div>
+
+                <button
+                    type="button"
+                    class="remove-item"
+                    data-remove="${product.id}"
                 >
+                    Remover
+                </button>
+            </div>
 
-                <div>
-                    <h5>${name}</h5>
+            <div class="cart-controls">
+                <button
+                    type="button"
+                    data-decrease="${product.id}"
+                    aria-label="Diminuir quantidade de ${product.name}"
+                >
+                    <i class="material-icons">remove</i>
+                </button>
 
-                    <small>${escapeHTML(product.unit)}</small>
+                <span>${item.quantity}</span>
 
-                    <div class="cart-item-price">
-                        ${formatPrice(subtotal)}
-                    </div>
-
-                    <button
-                        type="button"
-                        class="remove-item"
-                        data-remove="${product.id}"
-                    >
-                        Remover
-                    </button>
-                </div>
-
-                <div class="cart-controls">
-                    <button
-                        type="button"
-                        data-decrease="${product.id}"
-                        aria-label="Diminuir quantidade de ${name}"
-                    >
-                        <i class="material-icons">remove</i>
-                    </button>
-
-                    <span>${item.quantity}</span>
-
-                    <button
-                        type="button"
-                        data-increase="${product.id}"
-                        aria-label="Aumentar quantidade de ${name}"
-                    >
-                        <i class="material-icons">add</i>
-                    </button>
-                </div>
+                <button
+                    type="button"
+                    data-increase="${product.id}"
+                    aria-label="Aumentar quantidade de ${product.name}"
+                >
+                    <i class="material-icons">add</i>
+                </button>
             </div>
         `;
+
+        cartItems.appendChild(cartItemElement);
     });
 
-    cartItems.innerHTML = html;
-    cartTotal.textContent = formatPrice(total);
+    if (cartTotal) {
+        cartTotal.textContent = formatPrice(total);
+    }
 }
 
+document.addEventListener("click", function (event) {
+    const increaseButton = event.target.closest("[data-increase]");
+    const decreaseButton = event.target.closest("[data-decrease]");
+    const removeButton = event.target.closest("[data-remove]");
+
+    if (increaseButton) {
+        const productId = Number(increaseButton.dataset.increase);
+        const item = cart.find((cartItem) => cartItem.id === productId);
+
+        if (item) {
+            item.quantity += 1;
+            saveCart();
+            updateCart();
+        }
+    }
+
+    if (decreaseButton) {
+        const productId = Number(decreaseButton.dataset.decrease);
+        const item = cart.find((cartItem) => cartItem.id === productId);
+
+        if (item && item.quantity > 1) {
+            item.quantity -= 1;
+        } else {
+            cart = cart.filter((cartItem) => cartItem.id !== productId);
+        }
+
+        saveCart();
+        updateCart();
+    }
+
+    if (removeButton) {
+        const productId = Number(removeButton.dataset.remove);
+
+        cart = cart.filter((cartItem) => cartItem.id !== productId);
+
+        saveCart();
+        updateCart();
+
+        showToast("Produto removido do carrinho.");
+    }
+});
 
 /* =========================================================
    FINALIZAR PEDIDO
    ========================================================= */
+
+const checkoutButton = document.getElementById("checkoutButton");
 
 if (checkoutButton) {
     checkoutButton.addEventListener("click", function () {
@@ -851,7 +738,6 @@ if (checkoutButton) {
         );
     });
 }
-
 
 /* =========================================================
    CEP
@@ -873,10 +759,6 @@ if (cepForm) {
     cepForm.addEventListener("submit", function (event) {
         event.preventDefault();
 
-        if (!cepInput) {
-            return;
-        }
-
         const cep = cepInput.value.replace(/\D/g, "");
 
         if (cep.length !== 8) {
@@ -889,19 +771,18 @@ if (cepForm) {
         }
 
         const modalElement = document.getElementById("cepModal");
-        const modalInstance =
-            typeof M !== "undefined" && modalElement
-                ? M.Modal.getInstance(modalElement)
-                : null;
 
-        if (modalInstance) {
-            modalInstance.close();
+        if (modalElement && typeof M !== "undefined" && M.Modal) {
+            const modalInstance = M.Modal.getInstance(modalElement);
+
+            if (modalInstance) {
+                modalInstance.close();
+            }
         }
 
         showToast("Entrega consultada para a sua região.");
     });
 }
-
 
 /* =========================================================
    NEWSLETTER
@@ -911,18 +792,14 @@ if (newsletterForm) {
     newsletterForm.addEventListener("submit", function (event) {
         event.preventDefault();
 
-        const email = document
-            .getElementById("newsletterEmail")
-            ?.value.trim();
+        const emailInput = document.getElementById("newsletterEmail");
+        const email = emailInput ? emailInput.value.trim() : "";
 
-        if (!email) {
+        if (email === "") {
             return;
         }
 
-        showToast(
-            "Cadastro realizado! Você receberá nossas novidades."
-        );
-
+        showToast("Cadastro realizado! Você receberá nossas novidades.");
         newsletterForm.reset();
     });
 }

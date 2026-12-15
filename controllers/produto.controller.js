@@ -2,19 +2,19 @@ const db = require("../configs/database.js");
 
 const ProdutoController = {
     /**
-     * função para cadastro de produtos
+     * Função para cadastro de produtos
      * @param {*} req 
      * @param {*} res 
      */
     async cadastrar(req, res){
         try {
-            const [id] = await db('produtos').insert(req.body);
+            const id = await db.inserir('produtos', req.body, 'id_produto');
             res.status(201).json({mensagem: "produto cadastrado", id});
         } catch (error) {
-            res.status(500).json({
-                mensagem: "erro ao cadastrar produto",
-                erro: error.message
-            })
+          res.status(500).json({
+            mensagem: "erro ao cadastrar produto",
+            erro: error.message
+          })
         }
     },
     /**
@@ -33,16 +33,17 @@ const ProdutoController = {
      */
     async atualizar(req, res){
         await db('produtos').where({id_produto: req.params.id_produto}).update(req.body);
-        res.json({mensagem:"produto atualizado!"});
+
+        res.json({mensagem:"Produto atualizado!"});
     },
     /**
      * Função para remover produto
      * @param {*} req 
      * @param {*} res 
      */
-    async apagar(req,res){
+    async apagar(req, res){
         await db('produtos').where({id_produto: req.params.id_produto}).del();
-        res.json({mensagem: "Produto removido!"});
+         res.json({mensagem:"Produto removido!"});
     },
 };
 

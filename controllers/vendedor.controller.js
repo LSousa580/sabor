@@ -20,8 +20,7 @@ const VendedorController = {
             }
 
             return res.status(200).json({
-                mensagem: "Entrada no sistema com sucesso",
-                dados: {
+                mensagem: "Entrada no sistema com sucesso", dados: {
                     id: vendedor.id_vendedor,
                     nome: vendedor.nome_vendedor
                 }
@@ -30,6 +29,7 @@ const VendedorController = {
             console.error('Erro no processamento ', error);
             return res.status(500).json({ erro: 'Erro no servidor' });
         }
+
 
     },
 
@@ -42,19 +42,19 @@ const VendedorController = {
         if (!req.file) {
             return res.status(400).json({ error: "Imagem não enviada" });
         }
-
         try {
-            const { 
+            const {
                 nome_vendedor,
                 telefone_vendedor,
                 email_vendedor,
                 senha_vendedor,
-                localidade_vendedor,
+                localidade_vendedor
             } = req.body;
-            const imagem_vendedor = req.file;
+
+            const imagem = req.file;
 
             const dados = {
-                imagem_vendedor: `/uploads/${imagem_vendedor.filename}`,
+                imagem_vendedor: `/uploads/${imagem.filename}`,
                 nome_vendedor: nome_vendedor,
                 telefone_vendedor: telefone_vendedor,
                 email_vendedor: email_vendedor,
@@ -62,8 +62,8 @@ const VendedorController = {
                 localidade_vendedor: localidade_vendedor
             };
 
-            const [id] = await db('vendedores').insert(dados);
-            res.status(201).json({ mensagem: "vendedor cadastrado", id });
+            const id = await db.inserir('vendedores', dados, 'id_vendedor');
+            res.status(201).json({ mensagem: "Vendedor cadastrado", id });
         } catch (error) {
             res.status(500).json({
                 mensagem: "erro ao cadastrar vendedor",
@@ -72,7 +72,7 @@ const VendedorController = {
         }
     },
     /**
-     * Função para listar os vendedores cadastrados
+     * Função para listar vendedores cadastrados
      * @param {*} req 
      * @param {*} res 
      */
@@ -86,9 +86,8 @@ const VendedorController = {
      * @param {*} res 
      */
     async atualizar(req, res) {
-        await db('vendedores')
-            .where({ id_vendedor: req.params.id_vendedor })
-            .update(req.body);
+        await db('vendedores').where({ id_vendedor: req.params.id_vendedor }).update(req.body);
+
         res.json({ mensagem: "Vendedor atualizado!" });
     },
     /**
@@ -97,9 +96,7 @@ const VendedorController = {
      * @param {*} res 
      */
     async apagar(req, res) {
-        await db('vendedores')
-            .where({ id_vendedor: req.params.id_vendedor })
-            .del();
+        await db('vendedores').where({ id_vendedor: req.params.id_vendedor }).del();
         res.json({ mensagem: "Vendedor removido!" });
     },
 };

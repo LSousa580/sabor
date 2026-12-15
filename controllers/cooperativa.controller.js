@@ -2,23 +2,23 @@ const db = require("../configs/database.js");
 
 const CooperativaController = {
     /**
-     * função para cadastro de cooperativas
+     * Função para cadastro de cooperativas
      * @param {*} req 
      * @param {*} res 
      */
     async cadastrar(req, res){
         try {
-            const [id] = await db('cooperativas').insert(req.body);
-            res.status(201).json({mensagem: "cooperativa cadastrada", id});
+            const id = await db.inserir('cooperativas', req.body, 'id_cooperativa');
+            res.status(201).json({mensagem: "cooperativa cadastrado", id});
         } catch (error) {
-            res.status(500).json({
-                mensagem: "erro ao cadastrar cooperativa",
-                erro: error.message
-            })
+          res.status(500).json({
+            mensagem: "erro ao cadastrar cooperativa",
+            erro: error.message
+          })
         }
     },
     /**
-     * Função para listar as cooperativas cadastrados
+     * Função para listar cooperativas
      * @param {*} req 
      * @param {*} res 
      */
@@ -27,12 +27,13 @@ const CooperativaController = {
         res.status(201).json({cooperativas});
     },
     /**
-     * Função para atualizar os dados da cooperativa
+     * Função para atualizar os dados do cooperativa
      * @param {*} req 
      * @param {*} res 
      */
     async atualizar(req, res){
         await db('cooperativas').where({id_cooperativa: req.params.id_cooperativa}).update(req.body);
+
         res.json({mensagem:"Cooperativa atualizada!"});
     },
     /**
@@ -40,9 +41,9 @@ const CooperativaController = {
      * @param {*} req 
      * @param {*} res 
      */
-    async apagar(req,res){
+    async apagar(req, res){
         await db('cooperativas').where({id_cooperativa: req.params.id_cooperativa}).del();
-        res.json({mensagem: "Cooperativa removida!"});
+         res.json({mensagem:"Cooperativa removida!"});
     },
 };
 
