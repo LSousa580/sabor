@@ -39,7 +39,7 @@
 
                 <a href="#inicio" class="brand-logo logo">
                     <i class="material-icons left">eco</i>
-                    Sabor da Terra
+                    Sabor da Terra Tapajós
                 </a>
 
                 <!-- Botão do menu mobile -->
@@ -61,28 +61,6 @@
                         <a href="#safra">
                             <i class="material-icons left">eco</i>
                             Safra
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="#favoritos">
-                            <i class="material-icons left">favorite_border</i>
-                            Favoritos
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="#contato">
-                            <i class="material-icons left">support_agent</i>
-                            Contato
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="#carrinho" class="cart-link modal-trigger" data-target="cartModal">
-                            <i class="material-icons left">shopping_cart</i>
-                            Carrinho
-                            <span id="cartCount" class="badge-cart">0</span>
                         </a>
                     </li>
                 </ul>
@@ -121,28 +99,6 @@
             <a href="#safra" class="sidenav-close">
                 <i class="material-icons">eco</i>
                 Safra do mês
-            </a>
-        </li>
-
-        <li>
-            <a href="#favoritos" class="sidenav-close">
-                <i class="material-icons">favorite_border</i>
-                Favoritos
-            </a>
-        </li>
-
-        <li>
-            <a href="#contato" class="sidenav-close">
-                <i class="material-icons">support_agent</i>
-                Contato
-            </a>
-        </li>
-
-        <li>
-            <a href="#!" class="sidenav-close modal-trigger" data-target="cartModal">
-                <i class="material-icons">shopping_cart</i>
-                Carrinho
-                <span id="cartCountMobile" class="new badge badge-mobile">0</span>
             </a>
         </li>
     </ul>
@@ -325,12 +281,6 @@
 
                     <!-- Ordenação -->
                     <div class="filter-area">
-                        <a class="btn-flat dropdown-trigger filter-button" href="#!" data-target="sortDropdown">
-                            <i class="material-icons left">tune</i>
-                            Ordenar
-                            <i class="material-icons right">arrow_drop_down</i>
-                        </a>
-
                         <ul id="sortDropdown" class="dropdown-content">
                             <li>
                                 <a href="#!" data-sort="default">
@@ -632,48 +582,6 @@
                     <i class="material-icons right">arrow_forward</i>
                 </button>
             </form>
-        </div>
-    </div>
-
-    <!-- =====================================================
-         MODAL: CARRINHO
-         ===================================================== -->
-    <div id="cartModal" class="modal cart-modal">
-        <div class="modal-content">
-            <button type="button" class="modal-close close-modal" aria-label="Fechar carrinho">
-                <i class="material-icons">close</i>
-            </button>
-
-            <div class="cart-modal-heading">
-                <div class="modal-icon">
-                    <i class="material-icons">shopping_cart</i>
-                </div>
-
-                <div>
-                    <h4>Seu carrinho</h4>
-                    <p id="cartItemsText">Seu carrinho está vazio.</p>
-                </div>
-            </div>
-
-            <div id="cartItems" class="cart-items"></div>
-
-            <div id="cartEmpty" class="cart-empty">
-                <i class="material-icons">shopping_basket</i>
-                <h5>Seu carrinho está vazio</h5>
-                <p>Adicione produtos frescos para começar o seu pedido.</p>
-            </div>
-
-            <div id="cartSummary" class="cart-summary hide">
-                <div class="cart-total">
-                    <span>Total estimado</span>
-                    <strong id="cartTotal">R$ 0,00</strong>
-                </div>
-
-                <button id="checkoutButton" type="button" class="btn btn-full waves-effect waves-light">
-                    Finalizar pedido
-                    <i class="material-icons right">arrow_forward</i>
-                </button>
-            </div>
         </div>
     </div>
 

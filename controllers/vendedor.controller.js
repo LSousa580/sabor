@@ -51,10 +51,10 @@ const VendedorController = {
                 senha_vendedor,
                 localidade_vendedor,
             } = req.body;
-            const image_vendedor = req.file;
+            const imagem_vendedor = req.file;
 
             const dados = {
-                image_vendedor: `/uploads/${image_vendedor.filename}`,
+                imagem_vendedor: `/uploads/${imagem_vendedor.filename}`,
                 nome_vendedor: nome_vendedor,
                 telefone_vendedor: telefone_vendedor,
                 email_vendedor: email_vendedor,

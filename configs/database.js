@@ -1,14 +1,30 @@
+const { connectionString } = require('pg/lib/defaults');
+
 require('dotenv').config();
 
-const knex = require('knex')({
+const db_dev = {
+    client: 'mysql2',
+    connection: {
+        host: process.env.DB_HOST || 'localhost',
+        port: process.env.DB_PORT,
+        user: process.env.DB_USER,
+        password: process.env.DB_PASS,
+        database: process.env.DB_NAME
+    }
+};
+
+const db_prod = {
     client: 'pg',
     connection: {
-        host: process.env.DB_HOST_SERVER || 'localhost',
-        port: process.env.DB_PORT_SERVER,
-        user: process.env.DB_USER_SEVER,
-        password: process.env.DB_PASS_SERVER,
-        database: process.env.DB_NAME_SERVER
+        connectionString: process.env.DB_HOST_SERVER || 'localhost',
+        ssl: {
+            rejectUnauthorized: false
+        }
     }
-});
+};
+
+const knex = require('knex')(
+    (process.env.AMBIENTE == "prod") ? db_prod : db_dev
+);
 
 module.exports = knex;
